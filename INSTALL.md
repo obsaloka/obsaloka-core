@@ -1,16 +1,16 @@
 # Install aloka-collector 0.6.0
 
-Download the release assets from [observaloka/aloka-collector-official](https://github.com/observaloka/aloka-collector-official/releases/tag/v0.6.0). The package installs a Java 17 collector, an unprivileged `aloka-collector` account and the `aloka-collector` systemd service. Java is managed by the operating system package manager; no JDK is bundled. Ubuntu 24.04 and Amazon Linux 2023 are the release smoke-test targets.
+Download the release assets from [obsaloka/obsaloka-core](https://github.com/obsaloka/obsaloka-core/releases/tag/v0.6.0). The package installs a Java 17 collector, an unprivileged `aloka-collector` account and the `aloka-collector` systemd service. Java is managed by the operating system package manager; no JDK is bundled. Ubuntu 24.04 and Amazon Linux 2023 are the release smoke-test targets.
 
 Before 0.4.0 the package was named `aloka-client`. Installing `aloka-collector` over it upgrades in place; see [Upgrade from aloka-client](#upgrade-from-aloka-client).
 
 | Asset | Download |
 | --- | --- |
-| Debian package | [aloka-collector_0.6.0_all.deb](https://github.com/observaloka/aloka-collector-official/releases/download/v0.6.0/aloka-collector_0.6.0_all.deb) |
-| RPM package | [aloka-collector-0.6.0-1.noarch.rpm](https://github.com/observaloka/aloka-collector-official/releases/download/v0.6.0/aloka-collector-0.6.0-1.noarch.rpm) |
-| Executable JAR | [aloka-collector-0.6.0.jar](https://github.com/observaloka/aloka-collector-official/releases/download/v0.6.0/aloka-collector-0.6.0.jar) |
-| Checksums | [SHA256SUMS](https://github.com/observaloka/aloka-collector-official/releases/download/v0.6.0/SHA256SUMS) |
-| Signature bundle | [SHA256SUMS.sigstore.json](https://github.com/observaloka/aloka-collector-official/releases/download/v0.6.0/SHA256SUMS.sigstore.json) |
+| Debian package | [aloka-collector_0.6.0_all.deb](https://github.com/obsaloka/obsaloka-core/releases/download/v0.6.0/aloka-collector_0.6.0_all.deb) |
+| RPM package | [aloka-collector-0.6.0-1.noarch.rpm](https://github.com/obsaloka/obsaloka-core/releases/download/v0.6.0/aloka-collector-0.6.0-1.noarch.rpm) |
+| Executable JAR | [aloka-collector-0.6.0.jar](https://github.com/obsaloka/obsaloka-core/releases/download/v0.6.0/aloka-collector-0.6.0.jar) |
+| Checksums | [SHA256SUMS](https://github.com/obsaloka/obsaloka-core/releases/download/v0.6.0/SHA256SUMS) |
+| Signature bundle | [SHA256SUMS.sigstore.json](https://github.com/obsaloka/obsaloka-core/releases/download/v0.6.0/SHA256SUMS.sigstore.json) |
 
 ## Verify the download
 
@@ -46,7 +46,7 @@ Use the native package for the host OS. Testing the RPM inside an Amazon Linux c
 
 ## Enroll and start
 
-In Observaloka, prepare a Client Host token for the intended solution. This is a single-use 128-bit enrollment token; the API binds it to the tenant and solution. `/etc/aloka-collector/collector.env` defaults to `ALOKA_API_BASE_URL=https://observaloka.com`.
+In Obsaloka, prepare a Client Host token for the intended solution. This is a single-use 128-bit enrollment token; the API binds it to the tenant and solution. `/etc/aloka-collector/collector.env` defaults to `ALOKA_API_BASE_URL=https://observaloka.com`.
 
 Use Bash to read the token without echo or shell history, then pass it on standard input. Authenticate sudo before entering the token:
 
@@ -64,9 +64,9 @@ sudo -u aloka-collector /usr/bin/aloka-collector status
 
 The package does not enroll or start automatically. Enrollment credentials are stored in `/var/lib/aloka-collector/collector.properties` as mode 0600, inside an account-owned mode-0700 directory. The API origin is recorded with the credential; changing it requires re-enrollment. Never put tokens in `collector.env`, command-line arguments, logs or tickets. Configure any private CA using a Java truststore; TLS verification must remain enabled.
 
-To re-enroll (for example after the host was revoked in Observaloka), prepare a new token and repeat the `enroll` command above, then run `sudo systemctl restart aloka-collector`. Enrollment atomically replaces the existing `/var/lib/aloka-collector/collector.properties`; do not delete it by hand first.
+To re-enroll (for example after the host was revoked in Obsaloka), prepare a new token and repeat the `enroll` command above, then run `sudo systemctl restart aloka-collector`. Enrollment atomically replaces the existing `/var/lib/aloka-collector/collector.properties`; do not delete it by hand first.
 
-When Observaloka refuses a heartbeat with HTTP 401 (the host was revoked, or its credential is no longer accepted), the collector logs "This host's enrollment was revoked in Observaloka. Uninstall, or re-enroll with a new token." and exits with status 78. The systemd unit does not restart it after that exit, so `systemctl is-active aloka-collector` reports `inactive` until you re-enroll and restart it. Other failures still restart after 30 seconds.
+When Obsaloka refuses a heartbeat with HTTP 401 (the host was revoked, or its credential is no longer accepted), the collector logs "This host's enrollment was revoked in Observaloka. Uninstall, or re-enroll with a new token." and exits with status 78. The systemd unit does not restart it after that exit, so `systemctl is-active aloka-collector` reports `inactive` until you re-enroll and restart it. Other failures still restart after 30 seconds.
 
 `ALOKA_COLLECTOR_STATE_PATH` overrides the credential state path. The pre-0.4.0 name `ALOKA_CLIENT_STATE_PATH` is still accepted when the new variable is unset.
 
@@ -81,7 +81,7 @@ sudo journalctl -u aloka-collector --since '-10 minutes' --no-pager
 
 ## Connect with a collector key
 
-A collector key is the alternative to enrollment tokens (ADR-077). In the Observaloka workspace, create a collector key; it is shown **once**. Save it as `api_key` in `/etc/observaloka/collector.yaml`, owned by `aloka-collector` and readable only by it. Use Bash to read the key without echo or shell history:
+A collector key is the alternative to enrollment tokens (ADR-077). In the Obsaloka workspace, create a collector key; it is shown **once**. Save it as `api_key` in `/etc/observaloka/collector.yaml`, owned by `aloka-collector` and readable only by it. Use Bash to read the key without echo or shell history:
 
 ```bash
 sudo -v
@@ -102,17 +102,17 @@ sudo systemctl enable --now aloka-collector
 | `api_origin` | The HTTPS API origin; defaults to `ALOKA_API_BASE_URL` from `/etc/aloka-collector/collector.env`. |
 | `snapshot_interval_seconds` | How often `run` sends a snapshot: 300 to 86400, default 3600. |
 
-The collector refuses the file when it is a symbolic link, owned by another user, or readable by group or others (anything looser than 0600), and refuses unknown settings. It never prints or logs the key. `send` sends one snapshot now; `run` (the service) sends one at start and then every `snapshot_interval_seconds`, alongside heartbeats when the host is also enrolled. When the key is revoked or replaced in the workspace, Observaloka answers 401, the collector logs "The collector key was refused by Observaloka. Create a new key in the workspace and save it in /etc/observaloka/collector.yaml." and exits with status 78; save the new key and run `sudo systemctl restart aloka-collector`.
+The collector refuses the file when it is a symbolic link, owned by another user, or readable by group or others (anything looser than 0600), and refuses unknown settings. It never prints or logs the key. `send` sends one snapshot now; `run` (the service) sends one at start and then every `snapshot_interval_seconds`, alongside heartbeats when the host is also enrolled. When the key is revoked or replaced in the workspace, Obsaloka answers 401, the collector logs "The collector key was refused by Obsaloka. Create a new key in the workspace and save it in /etc/observaloka/collector.yaml." and exits with status 78; save the new key and run `sudo systemctl restart aloka-collector`.
 
 ## Offline report
 
-If the collector must not reach Observaloka, write an offline report instead. It needs no key and never contacts Observaloka:
+If the collector must not reach Obsaloka, write an offline report instead. It needs no key and never contacts Obsaloka:
 
 ```sh
 sudo -u aloka-collector /usr/bin/aloka-collector report --output /tmp/observaloka-report.json
 ```
 
-The report is a new mode-0600 file (an existing file is never replaced; without `--output` it is `observaloka-report-<host>-<UTC time>.json` in the current directory). Copy it to a workstation and upload it in the Observaloka workspace while signed in; Observaloka analyses it like a connected snapshot, and the upload is recorded in the audit log. It holds the same metadata as `inspect`, never configuration contents, process arguments or environment values.
+The report is a new mode-0600 file (an existing file is never replaced; without `--output` it is `observaloka-report-<host>-<UTC time>.json` in the current directory). Copy it to a workstation and upload it in the Obsaloka workspace while signed in; Obsaloka analyses it like a connected snapshot, and the upload is recorded in the audit log. It holds the same metadata as `inspect`, never configuration contents, process arguments or environment values.
 
 ## Disk forecasts and approved disk remediation
 
@@ -141,7 +141,7 @@ The collector never changes the host on its own. It cleans a disk only when all 
    sudo systemctl restart aloka-collector
    ```
 
-3. **A member of your Observaloka workspace approves** `clean_old_files` for this host and that disk.
+3. **A member of your Obsaloka workspace approves** `clean_old_files` for this host and that disk.
 4. **The approval reaches the host through its enrollment.** With `enabled=true` the collector asks `POST /v1/client/remediations/next` at most once a minute, with its client credential, on the enrolled API origin only.
 
 The only action is `clean_old_files`: delete regular files older than `min_age_days` inside the listed directories that are on the approved disk (up to four levels down), oldest first, up to `max_bytes`. It never follows a symbolic link, never deletes a directory and never runs the same approval twice. Growing a disk is not done by the collector. Every approval gets an outcome record (`POST /v1/client/remediations/<id>/outcome`): `succeeded`, `failed` or `refused`, the reason (for example `cleaned`, `nothing_to_clean`, `mount_not_reported`, `no_guardrail_path_on_mount`, `guardrails_missing`), the files removed, the bytes freed and the disk's used percent before and after. Remove the file or set `enabled=false` to stop at once.
